@@ -1,0 +1,22 @@
+// Runs before setup.ts so ESM imports of env.ts see deterministic test env variables
+process.env.NODE_ENV = 'test';
+process.env.PORT = '5001';
+process.env.MONGODB_URI = 'mongodb://127.0.0.1:27017/mern_ecommerce_test';
+process.env.JWT_ACCESS_SECRET = 'test-access-secret-minimum-32-characters-long-12345';
+process.env.JWT_REFRESH_SECRET = 'test-refresh-secret-minimum-32-characters-long-67890';
+process.env.JWT_ACCESS_EXPIRES_IN = '15m';
+process.env.JWT_REFRESH_EXPIRES_IN = '7d';
+process.env.ALLOWED_ORIGINS = 'http://localhost:5173';
+process.env.CLIENT_URL = 'http://localhost:5173';
+process.env.BCRYPT_ROUNDS = '10';
+process.env.COOKIE_SECURE = 'false';
+process.env.AUTH_RATE_LIMIT_MAX = '1000';
+process.env.EMAIL_FROM = 'test@example.com';
+process.env.RAZORPAY_KEY_ID = 'rzp_test_key_id';
+process.env.RAZORPAY_KEY_SECRET = 'rzp_test_key_secret';
+process.env.RAZORPAY_WEBHOOK_SECRET = 'rzp_test_webhook_secret_32_chars';
+process.env.STRIPE_SECRET_KEY = 'sk_test_mock_key_for_unit_tests';
+process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_webhook_secret_32_chars';
+process.env.TAX_RATE_BPS = '1800';
+process.env.FREE_SHIPPING_THRESHOLD = '500000';
+process.env.FLAT_SHIPPING_FEE = '9900';
