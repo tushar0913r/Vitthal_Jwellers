@@ -133,7 +133,7 @@ export function Layout() {
               </Link>
             )}
 
-            {user && (
+            {user && user.role !== 'admin' && (
               <>
                 <Link
                   to="/wishlist"
@@ -158,25 +158,30 @@ export function Layout() {
                 >
                   <Package className="h-5 w-5" />
                 </Link>
-                <Link
-                  to="/account"
-                  aria-label="My Account"
-                  className="rounded-xl p-2 text-slate-700 hover:bg-[#E8F6F4] hover:text-[#0F2E2A]"
-                >
-                  <UserIcon className="h-5 w-5" />
-                </Link>
               </>
             )}
 
-            <button
-              type="button"
-              onClick={openDrawer}
-              aria-label="Open shopping cart"
-              className="relative inline-flex items-center gap-1.5 rounded-xl border border-[#BAE7E0] bg-[#E8F6F4] px-3 py-2 text-sm font-semibold text-[#0F2E2A] hover:bg-[#BAE7E0]"
-            >
-              <ShoppingBag className="h-4 w-4 text-[#0F2E2A]" />
-              <span>{cart.totalQuantity}</span>
-            </button>
+            {user && (
+              <Link
+                to="/account"
+                aria-label="My Account"
+                className="rounded-xl p-2 text-slate-700 hover:bg-[#E8F6F4] hover:text-[#0F2E2A]"
+              >
+                <UserIcon className="h-5 w-5" />
+              </Link>
+            )}
+
+            {user?.role !== 'admin' && (
+              <button
+                type="button"
+                onClick={openDrawer}
+                aria-label="Open shopping cart"
+                className="relative inline-flex items-center gap-1.5 rounded-xl border border-[#BAE7E0] bg-[#E8F6F4] px-3 py-2 text-sm font-semibold text-[#0F2E2A] hover:bg-[#BAE7E0]"
+              >
+                <ShoppingBag className="h-4 w-4 text-[#0F2E2A]" />
+                <span>{cart.totalQuantity}</span>
+              </button>
+            )}
 
             {user ? (
               <button
@@ -254,7 +259,7 @@ export function Layout() {
         </div>
       </Modal>
 
-      <CartDrawer />
+      {user?.role !== 'admin' && <CartDrawer />}
       <ToastContainer />
     </div>
   );

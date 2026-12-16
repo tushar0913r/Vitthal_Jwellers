@@ -76,7 +76,7 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
       </Link>
 
-      {user && (
+      {user && user.role !== 'admin' && (
         <button
           type="button"
           onClick={() => toggleWishlistMutation.mutate(isWishlisted)}

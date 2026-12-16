@@ -36,17 +36,15 @@ const CATEGORIES: SeedCategory[] = [
   { name: 'Earrings', slug: 'earrings' },
 ];
 
-const LEGACY_CATEGORY_SLUGS = ['electronics', 'apparel', 'home-living', 'accessories'];
+const REMOVED_CATEGORY_SLUGS = ['electronics', 'apparel', 'home-living'];
 
-const LEGACY_PRODUCT_SLUGS = [
+const REMOVED_PRODUCT_SLUGS = [
   'studio-wireless-headphones',
   'mechanical-tactile-keyboard',
   'heavyweight-merino-crewneck',
   'selvedge-tapered-denim',
   'pour-over-glass-carafe-set',
   'stoneware-ceramic-mug-pair',
-  'full-grain-leather-tote',
-  'minimalist-titanium-watch',
 ];
 
 const PRODUCTS: SeedProduct[] = [
@@ -333,16 +331,10 @@ export async function seedDatabase(): Promise<{
     { upsert: true, new: true }
   );
 
-  // Deactivate legacy non-jewelry sample categories & products when re-seeding
+  // Strictly remove Electronics, Apparel, and Home & Living categories & legacy products
   await Promise.all([
-    Category.updateMany(
-      { slug: { $in: LEGACY_CATEGORY_SLUGS } },
-      { $set: { isActive: false } }
-    ),
-    Product.updateMany(
-      { slug: { $in: LEGACY_PRODUCT_SLUGS } },
-      { $set: { isActive: false } }
-    ),
+    Category.deleteMany({ slug: { $in: REMOVED_CATEGORY_SLUGS } }),
+    Product.deleteMany({ slug: { $in: REMOVED_PRODUCT_SLUGS } }),
   ]);
 
   const categoryIdMap = new Map<string, Types.ObjectId>();

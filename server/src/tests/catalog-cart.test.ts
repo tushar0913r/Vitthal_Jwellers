@@ -78,7 +78,7 @@ describe('Phase 2: Catalog, Media Upload, Wishlist, Cart & Seed', () => {
     const custCatRes = await request(app)
       .post('/api/admin/categories')
       .set('Authorization', `Bearer ${customer.accessToken}`)
-      .send({ name: 'Electronics' });
+      .send({ name: 'Bridal Sets' });
     expect(custCatRes.status).toBe(403);
 
     // Admin creates category

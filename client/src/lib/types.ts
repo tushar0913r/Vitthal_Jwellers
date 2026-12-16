@@ -71,6 +71,8 @@ export interface ProductImage {
   alt: string;
 }
 
+export type HomeSection = 'featured' | 'best_sellers' | 'newest';
+
 export interface Product {
   _id: string;
   name: string;
@@ -83,6 +85,7 @@ export interface Product {
   averageRating: number;
   numReviews: number;
   isFeatured: boolean;
+  homeSections?: HomeSection[];
   isActive: boolean;
   createdAt?: string;
 }

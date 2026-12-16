@@ -183,164 +183,170 @@ export function AccountPage() {
         </form>
       </div>
 
-      <div className="rounded-2xl border border-[#BAE7E0] bg-white p-6">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-[#0F2E2A]">
-            Saved Addresses ({addressCount}/10)
-          </h2>
-          <button
-            type="button"
-            disabled={addressCount >= 10}
-            onClick={() => setIsAddressModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#BAE7E0] px-3.5 py-2 text-xs font-semibold text-[#0F2E2A] hover:bg-[#a3ded5] disabled:opacity-40"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Add Address
-          </button>
-        </div>
-
-        <div className="space-y-3">
-          {addressCount === 0 ? (
-            <p className="rounded-xl bg-[#E8F6F4] p-4 text-sm text-slate-600">
-              No saved addresses yet. Add your first delivery address.
-            </p>
-          ) : (
-            user?.addresses.map((addr) => (
-              <div
-                key={addr.id}
-                className="flex items-start justify-between rounded-xl border border-[#BAE7E0] bg-[#E8F6F4]/50 p-4 text-sm"
-              >
-                <div>
-                  <p className="font-semibold text-[#0F2E2A]">
-                    {addr.fullName}{' '}
-                    {addr.isDefault && (
-                      <span className="ml-2 rounded-full bg-[#BAE7E0] px-2 py-0.5 text-xs font-semibold text-[#0F2E2A]">
-                        Default
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-xs text-slate-600">
-                    {addr.line1}
-                    {addr.line2 ? `, ${addr.line2}` : ''}, {addr.city}, {addr.state}{' '}
-                    {addr.postalCode}
-                  </p>
-                  <p className="text-xs text-slate-500">{addr.phone}</p>
-                  {!addr.isDefault && (
-                    <button
-                      type="button"
-                      onClick={() => setDefaultAddressMutation.mutate(addr.id)}
-                      className="mt-2 text-xs font-semibold text-[#0F2E2A] underline"
-                    >
-                      Set as default
-                    </button>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  aria-label="Delete address"
-                  onClick={() => deleteAddressMutation.mutate(addr.id)}
-                  className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
-
-      <Modal
-        open={isAddressModalOpen}
-        onClose={() => setIsAddressModalOpen(false)}
-        title="Add New Address"
-      >
-        <form
-          onSubmit={(e: FormEvent) => {
-            e.preventDefault();
-            addAddressMutation.mutate();
-          }}
-          className="space-y-3"
-        >
-          <Input
-            label="Full Name"
-            required
-            minLength={2}
-            value={newAddress.fullName}
-            onChange={(e) => setNewAddress({ ...newAddress, fullName: e.target.value })}
-          />
-          <Input
-            label="Phone"
-            required
-            minLength={6}
-            value={newAddress.phone}
-            onChange={(e) => setNewAddress({ ...newAddress, phone: e.target.value })}
-          />
-          <Input
-            label="Address Line 1"
-            required
-            minLength={3}
-            value={newAddress.line1}
-            onChange={(e) => setNewAddress({ ...newAddress, line1: e.target.value })}
-          />
-          <Input
-            label="Address Line 2 (Optional)"
-            value={newAddress.line2}
-            onChange={(e) => setNewAddress({ ...newAddress, line2: e.target.value })}
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <Input
-              label="City"
-              required
-              minLength={2}
-              value={newAddress.city}
-              onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })}
-            />
-            <Input
-              label="State"
-              required
-              minLength={2}
-              value={newAddress.state}
-              onChange={(e) => setNewAddress({ ...newAddress, state: e.target.value })}
-            />
+      {user?.role !== 'admin' && (
+        <div className="rounded-2xl border border-[#BAE7E0] bg-white p-6">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-bold text-[#0F2E2A]">
+              Saved Addresses ({addressCount}/10)
+            </h2>
+            <button
+              type="button"
+              disabled={addressCount >= 10}
+              onClick={() => setIsAddressModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#BAE7E0] px-3.5 py-2 text-xs font-semibold text-[#0F2E2A] hover:bg-[#a3ded5] disabled:opacity-40"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add Address
+            </button>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+
+          <div className="space-y-3">
+            {addressCount === 0 ? (
+              <p className="rounded-xl bg-[#E8F6F4] p-4 text-sm text-slate-600">
+                No saved addresses yet. Add your first delivery address.
+              </p>
+            ) : (
+              user?.addresses.map((addr) => (
+                <div
+                  key={addr.id}
+                  className="flex items-start justify-between rounded-xl border border-[#BAE7E0] bg-[#E8F6F4]/50 p-4 text-sm"
+                >
+                  <div>
+                    <p className="font-semibold text-[#0F2E2A]">
+                      {addr.fullName}{' '}
+                      {addr.isDefault && (
+                        <span className="ml-2 rounded-full bg-[#BAE7E0] px-2 py-0.5 text-xs font-semibold text-[#0F2E2A]">
+                          Default
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-xs text-slate-600">
+                      {addr.line1}
+                      {addr.line2 ? `, ${addr.line2}` : ''}, {addr.city}, {addr.state}{' '}
+                      {addr.postalCode}
+                    </p>
+                    <p className="text-xs text-slate-500">{addr.phone}</p>
+                    {!addr.isDefault && (
+                      <button
+                        type="button"
+                        onClick={() => setDefaultAddressMutation.mutate(addr.id)}
+                        className="mt-2 text-xs font-semibold text-[#0F2E2A] underline"
+                      >
+                        Set as default
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Delete address"
+                    onClick={() => deleteAddressMutation.mutate(addr.id)}
+                    className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {user?.role !== 'admin' && (
+        <Modal
+          open={isAddressModalOpen}
+          onClose={() => setIsAddressModalOpen(false)}
+          title="Add New Address"
+        >
+          <form
+            onSubmit={(e: FormEvent) => {
+              e.preventDefault();
+              addAddressMutation.mutate();
+            }}
+            className="space-y-3"
+          >
             <Input
-              label="Postal Code"
+              label="Full Name"
+              required
+              minLength={2}
+              value={newAddress.fullName}
+              onChange={(e) => setNewAddress({ ...newAddress, fullName: e.target.value })}
+            />
+            <Input
+              label="Phone"
+              required
+              minLength={6}
+              value={newAddress.phone}
+              onChange={(e) => setNewAddress({ ...newAddress, phone: e.target.value })}
+            />
+            <Input
+              label="Address Line 1"
               required
               minLength={3}
-              value={newAddress.postalCode}
-              onChange={(e) =>
-                setNewAddress({ ...newAddress, postalCode: e.target.value })
-              }
+              value={newAddress.line1}
+              onChange={(e) => setNewAddress({ ...newAddress, line1: e.target.value })}
             />
             <Input
-              label="Country"
-              required
-              minLength={2}
-              value={newAddress.country}
-              onChange={(e) => setNewAddress({ ...newAddress, country: e.target.value })}
+              label="Address Line 2 (Optional)"
+              value={newAddress.line2}
+              onChange={(e) => setNewAddress({ ...newAddress, line2: e.target.value })}
             />
-          </div>
-          <label className="flex cursor-pointer items-center gap-2 pt-1 text-sm font-medium text-[#0F2E2A]">
-            <input
-              type="checkbox"
-              checked={newAddress.isDefault}
-              onChange={(e) =>
-                setNewAddress({ ...newAddress, isDefault: e.target.checked })
-              }
-              className="h-4 w-4 rounded border-slate-300"
-            />
-            <span>Set as default shipping address</span>
-          </label>
-          <button
-            type="submit"
-            disabled={addAddressMutation.isPending}
-            className="mt-2 w-full rounded-xl bg-[#BAE7E0] py-2.5 text-sm font-semibold text-[#0F2E2A] hover:bg-[#a3ded5]"
-          >
-            {addAddressMutation.isPending ? 'Saving...' : 'Save Address'}
-          </button>
-        </form>
-      </Modal>
+            <div className="grid grid-cols-2 gap-3">
+              <Input
+                label="City"
+                required
+                minLength={2}
+                value={newAddress.city}
+                onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })}
+              />
+              <Input
+                label="State"
+                required
+                minLength={2}
+                value={newAddress.state}
+                onChange={(e) => setNewAddress({ ...newAddress, state: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Input
+                label="Postal Code"
+                required
+                minLength={3}
+                value={newAddress.postalCode}
+                onChange={(e) =>
+                  setNewAddress({ ...newAddress, postalCode: e.target.value })
+                }
+              />
+              <Input
+                label="Country"
+                required
+                minLength={2}
+                value={newAddress.country}
+                onChange={(e) =>
+                  setNewAddress({ ...newAddress, country: e.target.value })
+                }
+              />
+            </div>
+            <label className="flex cursor-pointer items-center gap-2 pt-1 text-sm font-medium text-[#0F2E2A]">
+              <input
+                type="checkbox"
+                checked={newAddress.isDefault}
+                onChange={(e) =>
+                  setNewAddress({ ...newAddress, isDefault: e.target.checked })
+                }
+                className="h-4 w-4 rounded border-slate-300"
+              />
+              <span>Set as default shipping address</span>
+            </label>
+            <button
+              type="submit"
+              disabled={addAddressMutation.isPending}
+              className="mt-2 w-full rounded-xl bg-[#BAE7E0] py-2.5 text-sm font-semibold text-[#0F2E2A] hover:bg-[#a3ded5]"
+            >
+              {addAddressMutation.isPending ? 'Saving...' : 'Save Address'}
+            </button>
+          </form>
+        </Modal>
+      )}
     </div>
   );
 }

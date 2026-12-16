@@ -108,13 +108,28 @@ export async function getHomeCatalog(): Promise<{
   bestSellers: Array<Partial<IProduct> & { _id: Types.ObjectId }>;
   newest: Array<Partial<IProduct> & { _id: Types.ObjectId }>;
 }> {
-  const [categories, featured, bestSellers, newest] = await Promise.all([
+  const [
+    categories,
+    featured,
+    taggedBestSellers,
+    fallbackBestSellers,
+    taggedNewest,
+    fallbackNewest,
+  ] = await Promise.all([
     Category.find({ isActive: true })
       .select('name slug parentId')
       .sort({ name: 1 })
       .limit(12)
       .lean(),
-    Product.find({ isActive: true, isFeatured: true })
+    Product.find({
+      isActive: true,
+      $or: [{ homeSections: 'featured' }, { isFeatured: true }],
+    })
+      .select(PROJECTION_CARD)
+      .sort({ createdAt: -1 })
+      .limit(8)
+      .lean(),
+    Product.find({ isActive: true, homeSections: 'best_sellers' })
       .select(PROJECTION_CARD)
       .sort({ createdAt: -1 })
       .limit(8)
@@ -124,6 +139,11 @@ export async function getHomeCatalog(): Promise<{
       .sort({ numReviews: -1, averageRating: -1 })
       .limit(8)
       .lean(),
+    Product.find({ isActive: true, homeSections: 'newest' })
+      .select(PROJECTION_CARD)
+      .sort({ createdAt: -1 })
+      .limit(8)
+      .lean(),
     Product.find({ isActive: true })
       .select(PROJECTION_CARD)
       .sort({ createdAt: -1 })
@@ -131,7 +151,28 @@ export async function getHomeCatalog(): Promise<{
       .lean(),
   ]);
 
-  return { categories, featured, bestSellers, newest };
+  const mergeSection = (
+    tagged: Array<Partial<IProduct> & { _id: Types.ObjectId }>,
+    fallback: Array<Partial<IProduct> & { _id: Types.ObjectId }>
+  ) => {
+    const seen = new Set(tagged.map((p) => p._id.toString()));
+    const combined = [...tagged];
+    for (const item of fallback) {
+      if (combined.length >= 8) break;
+      if (!seen.has(item._id.toString())) {
+        seen.add(item._id.toString());
+        combined.push(item);
+      }
+    }
+    return combined.slice(0, 8);
+  };
+
+  return {
+    categories,
+    featured,
+    bestSellers: mergeSection(taggedBestSellers, fallbackBestSellers),
+    newest: mergeSection(taggedNewest, fallbackNewest),
+  };
 }
 
 export async function listProducts(query: ListProductsQuery): Promise<{
@@ -306,6 +347,9 @@ export async function createProduct(
   const slug = input.slug ?? slugify(input.name);
   const basePrice = Math.min(...input.variants.map((v) => v.price));
 
+  const homeSections = input.homeSections;
+  const isFeatured = input.isFeatured || homeSections.includes('featured');
+
   const created = await Product.create({
     name: input.name,
     slug,
@@ -320,7 +364,8 @@ export async function createProduct(
       stock: v.stock,
     })),
     images: input.images,
-    isFeatured: input.isFeatured,
+    isFeatured,
+    homeSections,
     isActive: input.isActive,
   });
 
@@ -348,6 +393,10 @@ export async function updateProduct(
   if (input.slug !== undefined) product.slug = input.slug;
   if (input.description !== undefined) product.description = input.description;
   if (input.isFeatured !== undefined) product.isFeatured = input.isFeatured;
+  if (input.homeSections !== undefined) {
+    product.homeSections = input.homeSections;
+    product.isFeatured = input.homeSections.includes('featured');
+  }
   if (input.isActive !== undefined) product.isActive = input.isActive;
 
   if (input.variants !== undefined) {

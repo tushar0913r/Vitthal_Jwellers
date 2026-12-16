@@ -14,6 +14,8 @@ export interface IProductImage {
   alt: string;
 }
 
+export type HomeSection = 'featured' | 'best_sellers' | 'newest';
+
 export interface IProduct {
   name: string;
   slug: string;
@@ -25,6 +27,7 @@ export interface IProduct {
   averageRating: number;
   numReviews: number;
   isFeatured: boolean;
+  homeSections: HomeSection[];
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -139,6 +142,11 @@ const productSchema = new Schema<IProduct>(
     isFeatured: {
       type: Boolean,
       default: false,
+    },
+    homeSections: {
+      type: [String],
+      enum: ['featured', 'best_sellers', 'newest'],
+      default: [],
     },
     isActive: {
       type: Boolean,

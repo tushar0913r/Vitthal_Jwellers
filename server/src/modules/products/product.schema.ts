@@ -51,6 +51,8 @@ const productImageInputSchema = z.object({
   alt: z.string().trim().min(1).max(200),
 });
 
+const homeSectionSchema = z.enum(['featured', 'best_sellers', 'newest']);
+
 export const createProductSchema = {
   body: z.object({
     name: z.string().trim().min(2).max(200),
@@ -60,6 +62,7 @@ export const createProductSchema = {
     variants: z.array(variantInputSchema).min(1, 'At least one variant is required'),
     images: z.array(productImageInputSchema).optional().default([]),
     isFeatured: z.boolean().optional().default(false),
+    homeSections: z.array(homeSectionSchema).optional().default([]),
     isActive: z.boolean().optional().default(true),
   }),
 };
@@ -74,6 +77,7 @@ export const updateProductSchema = {
       categoryId: objectIdString.optional(),
       variants: z.array(variantInputSchema).min(1).optional(),
       isFeatured: z.boolean().optional(),
+      homeSections: z.array(homeSectionSchema).optional(),
       isActive: z.boolean().optional(),
     })
     .refine((data) => Object.keys(data).length > 0, {

@@ -6,6 +6,7 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { api } from '../../lib/api';
 import { formatMoney } from '../../lib/formatMoney';
 import type { ApiSuccess, Product } from '../../lib/types';
+import { useAuthStore } from '../auth/authStore';
 import { useCart } from '../cart/useCart';
 import { ProductReviews } from '../reviews/ProductReviews';
 import { ProductCard } from './ProductCard';
@@ -15,6 +16,7 @@ export function ProductDetailPage() {
   const [selectedVariantId, setSelectedVariantId] = useState<string>('');
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [qty, setQty] = useState(1);
+  const user = useAuthStore((s) => s.user);
   const { addItem } = useCart();
 
   const { data, isLoading } = useQuery({
@@ -164,43 +166,45 @@ export function ProductDetailPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4 pt-2">
-            <input
-              type="number"
-              min={1}
-              max={Math.max(1, stock)}
-              value={qty}
-              disabled={stock === 0}
-              onChange={(e) =>
-                setQty(Math.max(1, Math.min(Number(e.target.value) || 1, stock)))
-              }
-              aria-label="Quantity"
-              className="w-20 rounded-xl border border-slate-300 px-3 py-3 text-center text-sm font-semibold"
-            />
-            <button
-              type="button"
-              disabled={stock === 0 || !activeVariant}
-              onClick={() => {
-                if (!activeVariant) return;
-                addItem({
-                  productId: product._id,
-                  variantId: activeVariant._id,
-                  quantity: qty,
-                  name: product.name,
-                  slug: product.slug,
-                  sku: activeVariant.sku,
-                  attributes: activeVariant.attributes,
-                  image: product.images[0]?.url ?? null,
-                  unitPrice: activeVariant.price,
-                  stock: activeVariant.stock,
-                });
-              }}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#BAE7E0] px-6 py-3.5 text-sm font-semibold text-[#0F2E2A] transition hover:bg-[#a3ded5] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
-            >
-              <ShoppingBag className="h-4 w-4" />
-              {stock === 0 ? 'Out of Stock' : 'Add to Cart'}
-            </button>
-          </div>
+          {user?.role !== 'admin' && (
+            <div className="flex items-center gap-4 pt-2">
+              <input
+                type="number"
+                min={1}
+                max={Math.max(1, stock)}
+                value={qty}
+                disabled={stock === 0}
+                onChange={(e) =>
+                  setQty(Math.max(1, Math.min(Number(e.target.value) || 1, stock)))
+                }
+                aria-label="Quantity"
+                className="w-20 rounded-xl border border-slate-300 px-3 py-3 text-center text-sm font-semibold"
+              />
+              <button
+                type="button"
+                disabled={stock === 0 || !activeVariant}
+                onClick={() => {
+                  if (!activeVariant) return;
+                  addItem({
+                    productId: product._id,
+                    variantId: activeVariant._id,
+                    quantity: qty,
+                    name: product.name,
+                    slug: product.slug,
+                    sku: activeVariant.sku,
+                    attributes: activeVariant.attributes,
+                    image: product.images[0]?.url ?? null,
+                    unitPrice: activeVariant.price,
+                    stock: activeVariant.stock,
+                  });
+                }}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#BAE7E0] px-6 py-3.5 text-sm font-semibold text-[#0F2E2A] transition hover:bg-[#a3ded5] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+              >
+                <ShoppingBag className="h-4 w-4" />
+                {stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
